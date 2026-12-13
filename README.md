@@ -2,9 +2,13 @@
 
 Research note, 26 November 2026. On a finite unweighted tree, the histogram of the **paired** Forman and zero-idleness Ollivier curvatures recovers precisely the counts of edges of each endpoint-degree pair. Eight vertices suffice for two trees to share this histogram and have different diameters. A family with just two branching vertices makes the diameter gap arbitrarily large.
 
+## What is lost when curvature is pooled?
+
+Curvature-based graph summaries can encode local structure while discarding the positions of edges. For a tree, where every pair of vertices has a unique connecting path, diameter provides a direct test of whether such a summary retains long-range information. The tree formula of Jost and Liu and the unweighted Forman edge formula make it possible to ask exactly which information survives the pooling. The result below identifies the summary with an established degree-pair invariant, the M-polynomial, then uses that identification to build pairs of trees with identical pooled data and different diameters. Curvature filtrations, which retain connections between edges at successive levels, ask a different question. [Jost and Liu, Proposition 2](https://arxiv.org/abs/1103.4037) · [Deutsch and Klavžar, M-polynomial](https://arxiv.org/abs/1407.1592) · [Curvature filtrations](https://proceedings.neurips.cc/paper_files/paper/2023/file/c710d6b4507e70c6332bee871b8d1ca5-Paper-Conference.pdf)
+
 ## Inverting the joint histogram
 
-Use a finite simple tree with unit edge lengths and at least two vertices. Give each vertex the uniform probability measure on its neighbors. If an edge joins vertices of degrees $a\le b$, its one-dimensional unweighted Forman curvature and its zero-idleness Ollivier curvature are
+Use a finite simple tree with at least two vertices. Give every vertex and edge unit weight for Forman curvature. For Ollivier curvature, use the unit-edge graph distance and the uniform probability measure on the neighbors of each vertex. If an edge joins vertices of degrees $a\le b$, its one-dimensional Forman curvature and its zero-idleness Ollivier curvature are
 
 $$
 F=4-a-b,\qquad K=-2\max(0,1-1/a-1/b).
