@@ -5,6 +5,9 @@ from fractions import Fraction
 from functools import lru_cache
 from math import isqrt
 
+if not __debug__:
+    raise SystemExit("The census requires Python assertions. Run without -O or -OO.")
+
 
 def edges(tree):
     return [(u, v) for u, neighbors in enumerate(tree) for v in neighbors if u < v]
@@ -135,6 +138,62 @@ def decode(profile):
     return +known
 
 
+def extremal_pair(n):
+    """Construct the balanced tree and the spine tree, on n vertices each."""
+    if n < 16:
+        raise ValueError("The construction assumes at least four leaves.")
+    a = isqrt(n)
+    total = n - a + 2
+
+    def attach(graph, vertex, length):
+        for _ in range(length):
+            new = len(graph)
+            graph[vertex].append(new)
+            graph.append([vertex])
+            vertex = new
+
+    # A complete binary heap on 2a-1 sites has leaves a..2a-1 (1-based).
+    # Suppress the root by joining 2 to 3. Keep only branch sites 2..a-1
+    # for now. Every original leaf will be replaced by a terminal path.
+    balanced = [[] for _ in range(a - 2)]
+    balanced[0].append(1)
+    balanced[1].append(0)
+    for node in range(4, a):
+        u, v = node // 2 - 2, node - 2
+        balanced[u].append(v)
+        balanced[v].append(u)
+    short, extra = divmod(total, a)
+    for i in range(a):
+        attach(balanced, (a + i) // 2 - 2, short + (i < extra))
+
+    spine = [[] for _ in range(a - 2)]
+    for u in range(1, a - 2):
+        spine[u - 1].append(u)
+        spine[u].append(u - 1)
+    for u in range(a - 2):
+        attach(spine, u, 2)
+    attach(spine, 0, total - 2 * (a - 1))
+    attach(spine, a - 3, 2)
+    return balanced, spine
+
+
+def check_extremal_pair(n):
+    a = isqrt(n)
+    small, large = extremal_pair(n)
+    expected = Counter({(3, 3): a - 3, (1, 2): a, (2, 3): a, (2, 2): n - 3*a + 2})
+    for tree in (small, large):
+        assert len(tree) == len(parent_order(tree, 0)[1]) == n
+        assert len(edges(tree)) == n - 1
+        assert endpoint_profile(tree) == expected
+    d, big = diameter(small), diameter(large)
+    height = (a - 1).bit_length()
+    longest_arm = (n + 1) // a
+    assert d <= 2 * height + 2 * (longest_arm - 1)
+    assert big == n + 3 - 2*a
+    assert d <= big and (n + 5 - (big - d)) ** 2 >= 16 * (n - 1)
+    return d, big
+
+
 def main():
     # Unrooted tree counts, also tabulated in OEIS A000055.
     counts = (1, 1, 1, 2, 3, 6, 11, 23, 47, 106, 235, 551, 1301)
@@ -173,6 +232,12 @@ def main():
         assert diameter(adjacent_arms) == 2 * length
         assert diameter(split_arms) == 3 * length - 1
     print("Four-arm construction checked for lengths 2 through 32.")
+    for n in range(16, 513):
+        check_extremal_pair(n)
+    print("Balanced and spine pairs checked for every n from 16 through 512.")
+    for n in (1023, 1024, 1025, 10000):
+        d, big = check_extremal_pair(n)
+        print(f"n={n}, diameters {d}, {big}, gap {big - d}")
 
 
 if __name__ == "__main__":
